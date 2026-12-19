@@ -1,0 +1,125 @@
+{
+  "corridor": {
+    "city": "Bengaluru",
+    "from": "Majestic Bus Station",
+    "to": "Central Silk Board",
+    "capturedAt": "2026-12-19T14:26:59.972Z"
+  },
+  "health": {
+    "totalSystems": 73,
+    "liveSystems": 16,
+    "gtfsFeeds": 108
+  },
+  "liveRadar": {
+    "city": "Bengaluru",
+    "busCount": 50,
+    "feedAgeSeconds": 8,
+    "feedIsStale": false
+  },
+  "journeys": [
+    {
+      "id": "google-transit-std-2",
+      "title": "Green Line → Yellow Line",
+      "modes": [
+        "WALK",
+        "METRO"
+      ],
+      "providerLabel": "Google Routes Live",
+      "durationMin": 39,
+      "fareInr": 60,
+      "fareState": "SCHEDULED",
+      "co2Kg": 0.208,
+      "transfers": 1,
+      "walkMin": 13,
+      "walkM": 572,
+      "distanceKm": 12.13,
+      "categoryTags": [],
+      "explanation": "This route is ~13 min faster than driving, ~87% lower estimated CO₂e/pax."
+    },
+    {
+      "id": "reclaim-auto-1-O EXP-356KA_600-F",
+      "title": "O EXP-356KA → 600-F",
+      "modes": [
+        "WALK",
+        "BUS"
+      ],
+      "providerLabel": "Reclaim City",
+      "durationMin": 36,
+      "fareInr": null,
+      "fareState": "UNAVAILABLE",
+      "co2Kg": 0.4,
+      "transfers": 1,
+      "walkMin": 7,
+      "walkM": 460,
+      "distanceKm": 12.97,
+      "categoryTags": [
+        "BEST_BALANCED",
+        "FASTEST"
+      ],
+      "explanation": "This route is ~16 min faster than driving, fare unavailable in source feed, ~75% lower estimated CO₂e/pax."
+    },
+    {
+      "id": "google-drive-std-0",
+      "title": "Private Car",
+      "modes": [
+        "CAR"
+      ],
+      "providerLabel": "Google Live (+10m traffic)",
+      "durationMin": 52,
+      "fareInr": 59.4,
+      "fareState": "USER-INPUT",
+      "co2Kg": 1.587,
+      "transfers": 0,
+      "walkMin": 0,
+      "walkM": 0,
+      "distanceKm": 12.85,
+      "categoryTags": [],
+      "explanation": "Private car baseline using road-network distance and your configured fuel assumptions."
+    },
+    {
+      "id": "reclaim-auto-2-348-C",
+      "title": "348-C",
+      "modes": [
+        "WALK",
+        "BUS"
+      ],
+      "providerLabel": "Reclaim City",
+      "durationMin": 36,
+      "fareInr": null,
+      "fareState": "UNAVAILABLE",
+      "co2Kg": 0.414,
+      "transfers": 0,
+      "walkMin": 5,
+      "walkM": 370,
+      "distanceKm": 13.29,
+      "categoryTags": [],
+      "explanation": "This route is ~16 min faster than driving, fare unavailable in source feed, ~74% lower estimated CO₂e/pax."
+    }
+  ],
+  "busVsCars": {
+    "busPassengers": 30,
+    "carOccupancy": 1.5,
+    "tripDistanceKm": 12,
+    "carMileageKmPerL": 15,
+    "fuelPriceInrPerL": 104,
+    "equivalentCarJourneys": 20,
+    "singleBusKg": 11.5,
+    "singleCarsKg": 44.5,
+    "co2DeltaKg": 33,
+    "fuelDeltaInr": 1664
+  },
+  "community100": {
+    "commuters": 100,
+    "equivalentCarJourneys": 66.7,
+    "busesNeeded": 4,
+    "co2SavedKg": 109.9,
+    "fuelSavingsInr": 5547
+  },
+  "clips": {
+    "overviewSec": 8,
+    "plannerSec": 11.5,
+    "liveSec": 6,
+    "impactSec": 9.5,
+    "prioritiesSec": 8
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "totalDurationSec": 83.3,
+  "totalFrames": 2499,
+  "fps": 30,
+  "sceneStarts": {
+    "s1": 0.0,
+    "s2": 8.25,
+    "s3": 17.55,
+    "s4": 39.45,
+    "s5": 56.32,
+    "s6": 74.85
+  },
+  "sceneDurations": {
+    "s1": 8.25,
+    "s2": 9.3,
+    "s3": 21.9,
+    "s4": 16.87,
+    "s5": 18.53,
+    "s6": 8.45
+  },
+  "subtitles": [
+    {
+      "id": "s1_a_0",
+      "startSec": 0.9,
+      "endSec": 3.68,
+      "text": "What if the smartest way home wasn't driving?"
+    },
+    {
+      "id": "s1_a_72",
+      "startSec": 3.68,
+      "endSec": 4.76,
+      "text": "Meet RouteWise."
+    },
+    {
+      "id": "s2_a_0",
+      "startSec": 8.9,
+      "endSec": 12.68,
+      "text": "Every day, commuters pick routes chasing speed alone,"
+    },
+    {
+      "id": "s2_a_48",
+      "startSec": 12.68,
+      "endSec": 16.78,
+      "text": "without comparing the full financial cost or carbon footprint of driving solo."
+    },
+    {
+      "id": "s3_a_0",
+      "startSec": 18.2,
+      "endSec": 23.1,
+      "text": "RouteWise brings public transit, active travel, and private vehicles into one view,"
+    },
+    {
+      "id": "s3_a_50",
+      "startSec": 23.1,
+      "endSec": 28.0,
+      "text": "across 73 Indian networks, with 16 live GPS feeds."
+    },
+    {
+      "id": "s3_b_0",
+      "startSec": 28.42,
+      "endSec": 33.63,
+      "text": "Plan a real trip in Bengaluru, from Majestic Bus Station to Central Silk Board."
+    },
+    {
+      "id": "s3_b_48",
+      "startSec": 33.63,
+      "endSec": 39.28,
+      "text": "Compare bus, rail, and driving routes on the interactive map with step-by-step legs."
+    },
+    {
+      "id": "s4_a_0",
+      "startSec": 39.7,
+      "endSec": 42.73,
+      "text": "Now see why shared transit scales."
+    },
+    {
+      "id": "s4_a_44",
+      "startSec": 42.73,
+      "endSec": 46.59,
+      "text": "One city bus carrying 30 riders equals about 20 typical car trips."
+    },
+    {
+      "id": "s4_b_0",
+      "startSec": 47.01,
+      "endSec": 52.13,
+      "text": "Over 12 km, our illustrative WTW model estimates ~33 kg less CO\u2082e,"
+    },
+    {
+      "id": "s4_b_56",
+      "startSec": 52.13,
+      "endSec": 56.15,
+      "text": "with every assumption shown plainly."
+    },
+    {
+      "id": "s5_a_0",
+      "startSec": 56.57,
+      "endSec": 61.27,
+      "text": "Time, fares, emissions, transfers, and walking distance sit side by side."
+    },
+    {
+      "id": "s5_a_48",
+      "startSec": 61.27,
+      "endSec": 66.37,
+      "text": "When a fare isn't in the feed, RouteWise says unavailable \u2014 never zero."
+    },
+    {
+      "id": "s5_b_0",
+      "startSec": 66.79,
+      "endSec": 70.91,
+      "text": "Switch between Balanced, Fastest, Cheapest, or Greenest,"
+    },
+    {
+      "id": "s5_b_52",
+      "startSec": 70.91,
+      "endSec": 74.72,
+      "text": "and our deterministic engine recommends the best fit for your priorities."
+    },
+    {
+      "id": "s6_a_0",
+      "startSec": 75.14,
+      "endSec": 77.21,
+      "text": "Every journey has a better way."
+    },
+    {
+      "id": "s6_a_42",
+      "startSec": 77.21,
+      "endSec": 80.07,
+      "text": "RouteWise \u2014 Intelligence for a greener way to move."
+    }
+  ],
+  "voiceReady": true
+}

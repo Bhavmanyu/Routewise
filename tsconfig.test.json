@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "esModuleInterop": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "outDir": ".tmp-tests",
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": [
+    "tests/engines.test.ts",
+    "src/lib/engines/fare.ts",
+    "src/lib/engines/emissions.ts",
+    "src/lib/engines/recommendations.ts",
+    "src/lib/utils/polyline.ts",
+    "src/lib/types/mobility.ts"
+  ]
+}
