@@ -151,6 +151,7 @@ export function GoogleMobilityMap({
   origin = null,
   destination = null,
   liveVehicles = [],
+  interactive = true,
   pickMode = null,
   onMapClick,
   paddingLeft = 0,
@@ -216,9 +217,10 @@ export function GoogleMobilityMap({
         zoom,
         styles: mapTheme === "dark" ? GOOGLE_DARK_STYLES : GOOGLE_LIGHT_STYLES,
         disableDefaultUI: true,
-        zoomControl: showNativeZoom,
+        zoomControl: showNativeZoom && interactive,
         zoomControlOptions: { position: gmaps.ControlPosition.RIGHT_BOTTOM },
-        gestureHandling: "greedy",
+        gestureHandling: interactive ? "greedy" : "none",
+        keyboardShortcuts: interactive,
         clickableIcons: false,
         backgroundColor: mapTheme === "dark" ? "#1d2229" : "#e8eaed",
       });
@@ -520,6 +522,7 @@ export function GoogleMobilityMap({
         origin={origin}
         destination={destination}
         liveVehicles={liveVehicles}
+        interactive={interactive}
         pickMode={pickMode}
         onMapClick={onMapClick}
         paddingLeft={paddingLeft}

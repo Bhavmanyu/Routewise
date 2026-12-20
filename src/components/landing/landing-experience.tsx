@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Compass, Leaf, Radar, Wallet } from "lucide-react";
-import { MobilityMap } from "@/components/map/mobility-map";
+import { SmartMap } from "@/components/map/smart-map";
 import {
   AnimatedNumber,
   EditorialReveal,
@@ -35,10 +35,10 @@ export function LandingExperience({
     <div className="bg-[#09090B]">
       {/* FULL-BLEED CINEMATIC MAP HERO */}
       <section className="relative min-h-[calc(100vh-4rem)] overflow-hidden border-b border-white/[0.06]">
-        {/* Real dark OpenFreeMap canvas filling the hero */}
+        {/* Google Maps is the default hero provider, with the shared fallback. */}
         {heroCity && (
           <div className="absolute inset-0">
-            <MobilityMap
+            <SmartMap
               center={heroCity.center}
               zoom={heroCity.defaultZoom}
               interactive={false}
