@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { googlePlacesAutocomplete } from "@/lib/providers/google-places";
+import { searchOpenStreetMapPlaces } from "@/lib/providers/nominatim";
 import { fetchReclaimStops } from "@/lib/providers/reclaim";
 import { checkIpRateLimit } from "@/lib/utils/quota-guard";
 
@@ -50,20 +51,47 @@ export async function GET(req: NextRequest) {
     const places =
       ((rRes.data as { places?: Array<{ name: string; lat: number; lon: number; kind?: string }> } | null)
         ?.places) ?? [];
-    return NextResponse.json({
-      ok: true,
-      source: "reclaim",
-      suggestions: places.map((p) => ({
-        id: `reclaim:${p.name}:${p.lat},${p.lon}`,
-        name: p.name,
-        secondaryText: p.kind === "stop" ? "Bus stop" : "Landmark",
-        fullText: p.name,
+    if (places.length > 0) {
+      return NextResponse.json({
+        ok: true,
         source: "reclaim",
-        lat: p.lat,
-        lon: p.lon,
-      })),
-    });
+        suggestions: places.map((p) => ({
+          id: `reclaim:${p.name}:${p.lat},${p.lon}`,
+          name: p.name,
+          secondaryText: p.kind === "stop" ? "Bus stop" : "Landmark",
+          fullText: p.name,
+          source: "reclaim",
+          lat: p.lat,
+          lon: p.lon,
+        })),
+      });
+    }
   }
 
-  return NextResponse.json({ ok: true, source: "none", suggestions: [] });
+  try {
+    const result = await searchOpenStreetMapPlaces({
+      query: input,
+      biasLat: Number.isFinite(lat) ? lat : undefined,
+      biasLon: Number.isFinite(lon) ? lon : undefined,
+    });
+    return NextResponse.json({
+      ok: true,
+      source: "openstreetmap",
+      cached: result.cached,
+      suggestions: result.suggestions,
+    });
+  } catch (err) {
+    return NextResponse.json(
+      {
+        ok: false,
+        source: "none",
+        suggestions: [],
+        error:
+          err instanceof Error
+            ? err.message
+            : "Location search is temporarily unavailable.",
+      },
+      { status: 502 }
+    );
+  }
 }

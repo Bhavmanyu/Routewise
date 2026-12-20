@@ -18,6 +18,7 @@ import {
   fetchGoogleMultimodalRoutes,
   getGoogleRoutesStatus,
 } from "@/lib/providers/google-routes";
+import { geocodeOpenStreetMap } from "@/lib/providers/nominatim";
 import { fetchOsrmRoute } from "@/lib/providers/osrm";
 import {
   fetchReclaimAlerts,
@@ -264,6 +265,29 @@ export async function planMultimodalJourneys(req: PlanRequestPayload) {
   // Resolve origin/destination coordinates FIRST when known, and dynamically discover mapped Reclaim system
   let originPoint: GeoPoint | null = req.fromCoord ?? null;
   let destPoint: GeoPoint | null = req.toCoord ?? null;
+
+  const geocodeInput = async (label: string) => {
+    try {
+      return await geocodeOpenStreetMap(label);
+    } catch (err) {
+      warnings.push(
+        err instanceof Error
+          ? `Location lookup failed: ${err.message}`
+          : "Location lookup failed."
+      );
+      return null;
+    }
+  };
+  const [unresolvedOrigin, unresolvedDestination] = await Promise.all([
+    originPoint ? Promise.resolve(null) : geocodeInput(req.from),
+    destPoint ? Promise.resolve(null) : geocodeInput(req.to),
+  ]);
+  if (!originPoint && unresolvedOrigin) {
+    originPoint = { ...unresolvedOrigin, name: req.from };
+  }
+  if (!destPoint && unresolvedDestination) {
+    destPoint = { ...unresolvedDestination, name: req.to };
+  }
 
   const matchedSystem = await resolveReclaimSystemForPoints(
     req.system,

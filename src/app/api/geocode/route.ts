@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { googleReverseGeocode } from "@/lib/providers/google-places";
+import { reverseGeocodeOpenStreetMap } from "@/lib/providers/nominatim";
 import { checkIpRateLimit } from "@/lib/utils/quota-guard";
 
 export const dynamic = "force-dynamic";
@@ -21,14 +22,26 @@ export async function GET(req: NextRequest) {
   }
 
   const res = await googleReverseGeocode({ lat, lon });
-  if (!res.ok) {
+  if (res.ok) return NextResponse.json(res);
+
+  try {
+    const fallback = await reverseGeocodeOpenStreetMap({ lat, lon });
+    return NextResponse.json({
+      ok: true,
+      fallback: true,
+      source: "openstreetmap",
+      ...fallback,
+    });
+  } catch (err) {
     return NextResponse.json({
       ok: true,
       fallback: true,
       address: `${lat.toFixed(4)}, ${lon.toFixed(4)}`,
       city: null,
-      note: res.error,
+      note:
+        err instanceof Error
+          ? err.message
+          : res.error || "Reverse geocoding is unavailable.",
     });
   }
-  return NextResponse.json(res);
 }

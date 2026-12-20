@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isGoogleMapJsConfigured } from "@/lib/config/env";
 import { getGoogleRoutesStatus } from "@/lib/providers/google-routes";
 import { buildCoverageRegistry } from "@/lib/providers/gtfs-catalog";
 
@@ -43,6 +44,13 @@ export async function GET() {
         configured: google.configured,
         state: google.state,
         note: google.message,
+      },
+      googleMapsJs: {
+        name: "Google Maps JavaScript API",
+        requiresKey: true,
+        envVarName: "NEXT_PUBLIC_GOOGLE_MAPS_JS_KEY",
+        configured: isGoogleMapJsConfigured(),
+        state: isGoogleMapJsConfigured() ? "READY" : "UNAVAILABLE",
       },
     },
   });

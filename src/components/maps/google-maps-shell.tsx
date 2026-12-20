@@ -57,7 +57,7 @@ interface PlaceSuggestionItem {
   name: string;
   secondaryText?: string;
   fullText?: string;
-  source: "google" | "reclaim";
+  source: "google" | "reclaim" | "openstreetmap";
   lat?: number;
   lon?: number;
 }
@@ -185,7 +185,9 @@ export function GoogleMapsShell({
   const [layersOpen, setLayersOpen] = useState(false);
   const [showPrefs, setShowPrefs] = useState(false);
   const [mapTheme, setMapTheme] = useState<"dark" | "light">("dark");
-  const [preferGoogleMap, setPreferGoogleMap] = useState(true);
+  const hasGoogleJs = Boolean(process.env.NEXT_PUBLIC_GOOGLE_MAPS_JS_KEY);
+  const [preferGoogleMap, setPreferGoogleMap] = useState(hasGoogleJs);
+  const [mapEngineMessage, setMapEngineMessage] = useState<string | null>(null);
   // CRITICAL: Traffic & Live Buses are OFF by default so route colors NEVER collide!
   const [showTraffic, setShowTraffic] = useState(false);
   const [showLiveBuses, setShowLiveBuses] = useState(false);
@@ -198,6 +200,7 @@ export function GoogleMapsShell({
   const [toCoord, setToCoord] = useState<GeoPoint | undefined>(undefined);
   const [activeField, setActiveField] = useState<"search" | "from" | "to" | null>(null);
   const [suggestions, setSuggestions] = useState<PlaceSuggestionItem[]>([]);
+  const [locationSearchStatus, setLocationSearchStatus] = useState<string | null>(null);
   const sessionTokenRef = useRef<string>(
     typeof crypto !== "undefined" && crypto.randomUUID
       ? crypto.randomUUID()
@@ -239,7 +242,6 @@ export function GoogleMapsShell({
   const [liveMeta, setLiveMeta] = useState<{ stale: boolean; count: number } | null>(null);
 
   const isLight = mapTheme === "light";
-  const hasGoogleJs = Boolean(process.env.NEXT_PUBLIC_GOOGLE_MAPS_JS_KEY);
 
   // Load saved prefs / theme
   useEffect(() => {
@@ -447,7 +449,7 @@ export function GoogleMapsShell({
     [from, to, fromCoord, toCoord, departureTime, maxWalkMin, maxTransfers, prefs, weights]
   );
 
-  // Debounced Places API (New) autocomplete
+  // Debounced Google Places autocomplete with OpenStreetMap fallback.
   useEffect(() => {
     const q =
       activeField === "search"
@@ -459,8 +461,12 @@ export function GoogleMapsShell({
         : "";
     if (!activeField || q.trim().length < 3) {
       setSuggestions([]);
+      setLocationSearchStatus(null);
       return;
     }
+    const controller = new AbortController();
+    setSuggestions([]);
+    setLocationSearchStatus("Searching locations…");
     const timer = setTimeout(async () => {
       try {
         const sp = new URLSearchParams({
@@ -471,14 +477,32 @@ export function GoogleMapsShell({
         });
         const sys = coverage?.matchedSystemId ?? detectedCity?.reclaimSystemId;
         if (sys) sp.set("system", sys);
-        const res = await fetch(`/api/places/autocomplete?${sp.toString()}`);
+        const res = await fetch(`/api/places/autocomplete?${sp.toString()}`, {
+          signal: controller.signal,
+        });
         const json = await res.json();
-        setSuggestions((json?.suggestions ?? []) as PlaceSuggestionItem[]);
-      } catch {
+        if (!res.ok || !json?.ok) {
+          throw new Error(json?.error || "Location search is temporarily unavailable.");
+        }
+        const results = (json.suggestions ?? []) as PlaceSuggestionItem[];
+        setSuggestions(results);
+        setLocationSearchStatus(
+          results.length > 0 ? null : "No matches. Try adding a city or nearby landmark."
+        );
+      } catch (err) {
+        if (controller.signal.aborted) return;
         setSuggestions([]);
+        setLocationSearchStatus(
+          err instanceof Error
+            ? err.message
+            : "Location search is temporarily unavailable."
+        );
       }
     }, 340);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [activeField, searchQuery, from, to, mapCenter.lat, mapCenter.lon, coverage?.matchedSystemId, detectedCity?.reclaimSystemId]);
 
   // Live bus overlay (only when explicitly toggled ON in Layers!)
@@ -524,6 +548,7 @@ export function GoogleMapsShell({
     const field = activeField;
     setActiveField(null);
     setSuggestions([]);
+    setLocationSearchStatus(null);
     const label = item.fullText || item.name;
     let coord: GeoPoint | undefined =
       typeof item.lat === "number" && typeof item.lon === "number"
@@ -640,6 +665,10 @@ export function GoogleMapsShell({
         showTraffic={showTraffic}
         mapTheme={mapTheme}
         preferGoogle={preferGoogleMap}
+        onGoogleFallback={(reason) => {
+          setMapEngineMessage(reason);
+          setPreferGoogleMap(false);
+        }}
         paddingLeft={mode === "directions" ? 408 : 0}
         recenterNonce={recenterNonce}
         className="h-full w-full"
@@ -711,7 +740,8 @@ export function GoogleMapsShell({
 
             {/* Clean Search Autocomplete Dropdown */}
             <AnimatePresence>
-              {activeField === "search" && suggestions.length > 0 && (
+              {activeField === "search" &&
+                (suggestions.length > 0 || locationSearchStatus) && (
                 <motion.div
                   initial={{ opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -737,10 +767,19 @@ export function GoogleMapsShell({
                         )}
                       </span>
                       <span className={cn("shrink-0 font-mono text-[9px] uppercase", mutedText)}>
-                        {s.source === "google" ? "Places" : "Stop"}
+                        {s.source === "google"
+                          ? "Places"
+                          : s.source === "reclaim"
+                          ? "Stop"
+                          : "OpenStreetMap"}
                       </span>
                     </button>
                   ))}
+                  {locationSearchStatus && (
+                    <p className={cn("px-4 py-2 text-xs", mutedText)} role="status">
+                      {locationSearchStatus}
+                    </p>
+                  )}
                 </motion.div>
               )}
             </AnimatePresence>
@@ -1026,7 +1065,9 @@ export function GoogleMapsShell({
 
                       <AnimatePresence>
                         {(activeField === "from" || activeField === "to") &&
-                          (suggestions.length > 0 || activeField === "from") && (
+                          (suggestions.length > 0 ||
+                            activeField === "from" ||
+                            locationSearchStatus) && (
                             <motion.div
                               initial={{ opacity: 0, y: -4 }}
                               animate={{ opacity: 1, y: 0 }}
@@ -1068,6 +1109,11 @@ export function GoogleMapsShell({
                                   </span>
                                 </button>
                               ))}
+                              {locationSearchStatus && (
+                                <p className={cn("px-3 py-2 text-[11px]", mutedText)} role="status">
+                                  {locationSearchStatus}
+                                </p>
+                              )}
                             </motion.div>
                           )}
                       </AnimatePresence>
@@ -1611,18 +1657,37 @@ export function GoogleMapsShell({
                   <span>Theme</span>
                   <span className="font-mono text-[10px] uppercase">{mapTheme}</span>
                 </button>
-                {hasGoogleJs && (
-                  <button
-                    type="button"
-                    onClick={() => setPreferGoogleMap((v) => !v)}
+                <label className="flex items-center justify-between gap-2 rounded-xl px-2.5 py-2">
+                  <span>Map engine</span>
+                  <select
+                    aria-label="Map engine"
+                    value={preferGoogleMap && hasGoogleJs ? "google" : "openstreetmap"}
+                    onChange={(event) => {
+                      setMapEngineMessage(null);
+                      setPreferGoogleMap(event.target.value === "google");
+                    }}
                     className={cn(
-                      "flex w-full items-center justify-between rounded-xl px-2.5 py-2 transition",
-                      isLight ? "hover:bg-[#f1f3f4]" : "hover:bg-white/[0.08]"
+                      "max-w-36 rounded-lg border px-2 py-1 text-[10px]",
+                      isLight
+                        ? "border-[#dadce0] bg-white text-[#202124]"
+                        : "border-white/15 bg-[#292a2d] text-[#e8eaed]"
                     )}
                   >
-                    <span>Engine</span>
-                    <span className="font-mono text-[10px]">{preferGoogleMap ? "Google" : "OSM"}</span>
-                  </button>
+                    <option value="google" disabled={!hasGoogleJs}>
+                      Google Maps{hasGoogleJs ? "" : " (key needed)"}
+                    </option>
+                    <option value="openstreetmap">OpenStreetMap</option>
+                  </select>
+                </label>
+                {!hasGoogleJs && (
+                  <p className={cn("px-2.5 pb-2 text-[10px] leading-relaxed", mutedText)}>
+                    Google Maps needs a restricted browser key configured for this deployment.
+                  </p>
+                )}
+                {mapEngineMessage && (
+                  <p className={cn("px-2.5 pb-2 text-[10px] leading-relaxed", mutedText)} role="status">
+                    {mapEngineMessage}
+                  </p>
                 )}
               </div>
             </motion.div>
